@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Armadilha — PPERFEC7</title>
+<meta name="description" content="Armadilha — PPERFEC7 — indisponível.">
+<style>
+  :root{
+    --bg:#040404;
+    --accent:#b71c1c;
+    --muted:#a8a8a8;
+    --panel:#0d0d0d;
+    --glass: rgba(255,255,255,0.03);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:linear-gradient(180deg,#040404 0%, #070707 100%);
+    color:#eee;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  /* LOADING SCREEN */
+  .loader-wrap{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;
+    background:#000;
+  }
+  .loader{
+    width:520px;max-width:92vw;padding:20px;border-radius:10px;border:1px solid rgba(183,28,28,0.08);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    box-shadow:0 20px 60px rgba(0,0,0,0.7);
+  }
+  .loader pre{
+    margin:0;font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+    font-size:13px;color:var(--muted);line-height:1.4;
+    height:90px;overflow:hidden;
+  }
+  .progress{
+    height:8px;background:rgba(255,255,255,0.04);border-radius:6px;margin-top:12px;overflow:hidden;
+  }
+  .progress > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#ff6b6b);border-radius:6px;transition:width .3s ease}
+
+  /* MAIN LAYOUT */
+  .wrap{
+    width:min(1100px,96vw);
+    display:grid;grid-template-columns: 1fr 380px;gap:20px;padding:28px;
+  }
+
+  .left{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border-radius:14px;padding:26px;min-height:520px;position:relative;overflow:hidden;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  header{
+    display:flex;align-items:center;gap:12px;margin-bottom:18px;
+  }
+  .logo{
+    width:66px;height:66px;border-radius:12px;background:linear-gradient(135deg,#151515,#1f1f1f);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(183,28,28,0.08);
+    border:1px solid rgba(255,255,255,0.02);font-weight:800;font-size:18px;color:var(--accent);letter-spacing:1px;
+  }
+  .brand h1{margin:0;font-size:20px}
+  .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+  .center-stage{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:18px;
+  }
+  .subtitle{color:var(--muted);margin-top:4px;font-size:13px}
+
+  /* LAPTOP (simulated aggressive GIF via layered divs + animations) */
+  .laptop-wrap{
+    width:320px;height:220px;margin-top:18px;position:relative;cursor:pointer;
+    perspective:800px;
+  }
+  .laptop{
+    width:100%;height:100%;border-radius:12px;overflow:hidden;position:relative;
+    transform-origin:center center;transition:transform .35s ease, box-shadow .35s ease;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    border:1px solid rgba(255,255,255,0.03);
+    background:#0b0b0b;
+  }
+  .laptop:hover{transform:translateY(-6px) rotateX(3deg) scale(1.02);}
+
+  /* screen layers to simulate aggressive glitch GIF */
+  .scr{
+    position:absolute;inset:8px;border-radius:8px;background:#050505;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .scanlines{
+    position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(transparent 60%, rgba(255,255,255,0.01) 61%);opacity:0.12;
+    mix-blend-mode:overlay;
+  }
+  .glitch-layer{
+    position:absolute;inset:0;background-repeat:no-repeat;background-position:center center;
+    background-size:cover;mix-blend-mode:screen;opacity:0.85;
+    transform-origin:center center;
+    filter:contrast(1.3) saturate(1.6) hue-rotate(-10deg);
+  }
+  .glitch1{animation:glitch1 1.2s infinite linear}
+  .glitch2{animation:glitch2 1.6s infinite linear;mix-blend-mode:overlay}
+  .glitch3{animation:glitch3 0.9s infinite linear;opacity:0.6;mix-blend-mode:multiply}
+
+  @keyframes glitch1{
+    0%{transform:translate(0,0) skew(0deg)}
+    20%{transform:translate(-6px,-2px) skew(-1deg)}
+    40%{transform:translate(8px,3px) skew(1.5deg)}
+    60%{transform:translate(-4px,-1px) skew(-0.5deg)}
+    80%{transform:translate(3px,2px) skew(0.3deg)}
+    100%{transform:translate(0,0) skew(0deg)}
+  }
+  @keyframes glitch2{
+    0%{transform:translate(0,0) scale(1)}
+    25%{transform:translate(-12px,2px) scale(1.02)}
+    50%{transform:translate(10px,-3px) scale(0.98)}
+    75%{transform:translate(-8px,2px) scale(1.01)}
+    100%{transform:translate(0,0) scale(1)}
+  }
+  @keyframes glitch3{
+    0%{opacity:0.5;transform:translate(0,0) scale(1)}
+    50%{opacity:0.9;transform:translate(20px,-4px) scale(1.03)}
+    100%{opacity:0.5;transform:translate(0,0) scale(1)}
+  }
+
+  /* aggressive scan flicker */
+  .flicker{
+    position:absolute;inset:0;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(183,28,28,0.03), rgba(255,255,255,0.02));
+    mix-blend-mode:overlay;opacity:0.25;animation:flick 0.4s infinite;
+  }
+  @keyframes flick{
+    0%{opacity:0.14} 50%{opacity:0.35} 100%{opacity:0.14}
+  }
+
+  /* SCREEN TEXT (hidden until terminal shows) */
+  .screenText{
+    color:#ffeded;font-weight:700;font-size:18px;letter-spacing:1px;text-align:center;
+    text-transform:uppercase;opacity:0.95;
+  }
+
+  /* RIGHT SIDEBAR */
+  .right{
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.02);
+    min-height:520px;display:flex;flex-direction:column;gap:12px;
+  }
+  .box{background:var(--glass);padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+  .socials{display:flex;gap:8px;margin-top:8px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);
+    background:transparent;color:#fff;font-weight:600;text-decoration:none;cursor:pointer;font-size:13px;
+  }
+
+  .vip-btn{display:none;margin-top:10px;padding:10px;border-radius:8px;background:linear-gradient(90deg,#ff4d4d,#b71c1c);color:#fff;font-weight:800;border:0;cursor:pointer}
+
+  /* ERROR POPUP */
+  .error-popup{
+    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:420px;max-width:92vw;padding:18px;background:#0f0f0f;border-radius:12px;border:1px solid rgba(183,28,28,0.14);
+    box-shadow:0 30px 90px rgba(183,28,28,0.18);display:none;z-index:2000;
+  }
+  .error-popup h3{margin:0;color:#ff6b6b;font-size:16px}
+  .error-popup p{color:#ddd;margin-top:10px;font-size:13px}
+  .error-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+  .error-actions .close{background:#222;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+  .error-actions .ok{background:linear-gradient(90deg,#ff4d4d,#b71c1c);padding:8px 10px;border-radius:8px;color:#fff;border:0;cursor:pointer}
+
+  /* TERMINAL */
+  .terminal{
+    position:fixed;left:50%;top:48%;transform:translate(-50%,-48%);width:640px;max-width:92vw;height:300px;background:#020202;border-radius:10px;padding:12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;color:#9cff9c;box-shadow:0 40px 100px rgba(0,0,0,0.8);
+    border:1px solid rgba(0,255,0,0.06);display:none;z-index:2100;overflow:auto;
+  }
+  .term-line{white-space:pre-wrap;line-height:1.35;font-size:13px}
+  .term-input{color:#9cff9c}
+
+  /* small helpers */
+  footer.small{margin-top:auto;color:var(--muted);font-size:12px;text-align:center;padding-top:12px}
+
+  /* responsive */
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr;align-items:stretch;padding:16px}
+    .laptop-wrap{width:92%;height:200px}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div class="loader-wrap" id="loaderWrap" aria-hidden="false">
+  <div class="loader" role="status" aria-live="polite">
+    <pre id="bootText">
+// Inicializando → ARMADILHA
+// Gravadora: PPERFEC7
+// Carregando módulos: [▓▓▓░░░░░░░░░] 42%
+LOG: Verificando integridade...
+LOG: Estabelecendo ligação ao cripto-canal...
+LOG: Carregamento de assets...
+</pre>
+    <div class="progress"><i id="progressBar"></i></div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="wrap" id="mainWrap" style="display:none">
+  <main class="left" aria-live="polite">
+    <header>
+      <div class="logo">PPERF</div>
+      <div class="brand">
+        <h1>ARMADILHA</h1>
+        <p>Gravadora: PPERFEC7 • Conteúdo indisponível</p>
+      </div>
+    </header>
+
+    <section class="center-stage" role="main">
+      <div class="subtitle">Clica no portátil para interagir com o sistema</div>
+
+      <div class="laptop-wrap" id="laptopWrap" title="Clica para interagir">
+        <div class="laptop" id="laptop">
+          <div class="scr">
+            <!-- Simulated aggressive GIF using layered divs -->
+            <div class="glitch-layer glitch1" style="background:
+              linear-gradient(0deg, rgba(183,28,28,0.12), rgba(255,255,255,0.02)),
+              radial-gradient(circle at 30% 20%, rgba(255,255,255,0.03), transparent 8%),
+              repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 6px);">
+            </div>
+            <div class="glitch-layer glitch2" style="background:
+              linear-gradient(90deg, rgba(255,255,255,0.02), rgba(183,28,28,0.06)),
+              repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 4px);mix-blend-mode:screen;">
+            </div>
+            <div class="glitch-layer glitch3" style="background:
+              linear-gradient(180deg, rgba(0,0,0,0.5), rgba(183,28,28,0.08)),
+              radial-gradient(circle at 70% 80%, rgba(255,255,255,0.03), transparent 6%);">
+            </div>
+
+            <div class="scanlines"></div>
+            <div class="flicker"></div>
+
+            <!-- front screen text -->
+            <div class="screenText" id="screenText">ARMADILHA • PPERFEC7</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;color:var(--muted);font-size:13px">
+        Dica: 1º clique → erro (som). 2º clique → terminal. 3º clique → botão VIP aparece.
+      </div>
+    </section>
+  </main>
+
+  <aside class="right" aria-label="Painel lateral">
+    <div class="box">
+      <h3>Não está pronto</h3>
+      <p style="color:var(--muted);margin-top:8px;font-size:13px">A Armadilha guarda segredos. Se fores persistente, algo pode aparecer…</p>
+      <div class="socials" style="margin-top:10px">
+        <a class="btn" href="#" id="instagram">Instagram</a>
+        <a class="btn" href="#" id="youtube">YouTube</a>
+        <a class="btn" href="#" id="twitter">X</a>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Recebe notificação</h3>
+      <p style="color:var(--muted);font-size:13px;margin-top:6px">Deixa o teu email e enviamos aviso quando o site abrir.</p>
+      <form class="notify" id="notifyForm" action="mailto:teuemail@exemplo.com" method="get" enctype="text/plain">
+        <input type="email" id="email" name="to" placeholder="teu@exemplo.com" aria-label="Email para notificação" required style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff;font-size:13px">
+        <button class="btn" type="submit">Enviar</button>
+      </form>
+      <button class="vip-btn" id="vipBtn">ACESSO VIP</button>
+    </div>
+
+    <div class="box">
+      <h3>Chave de acesso</h3>
+      <p style="color:var(--muted);font-size:13px;margin-top:6px">Se tens um código exclusivo, experimenta inseri-lo aqui.</p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="accessKey" placeholder="Código secreto" style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff">
+        <button class="btn" id="tryKey">Tentar</button>
+      </div>
+    </div>
+
+    <footer class="small">Armadilha © <span id="year"></span> — PPERFEC7</footer>
+  </aside>
+</div>
+
+<!-- ERROR POPUP -->
+<div class="error-popup" id="errorBox" role="dialog" aria-modal="true" aria-hidden="true">
+  <h3>ERRO — ACESSO NEGADO</h3>
+  <p>O sistema da ARMADILHA ainda não está pronto.<br>
+     Acesso ao terminal bloqueado pela <strong>PPERFEC7</strong>.</p>
+  <div class="error-actions">
+    <div class="close" id="errClose">Fechar</div>
+    <div class="ok" id="errOk">Tentar novamente</div>
+  </div>
+</div>
+
+<!-- TERMINAL -->
+<div class="terminal" id="terminal" aria-hidden="true">
+  <div id="termContent" class="term-line"></div>
+</div>
+
+<script>
+  const $ = (id)=>document.getElementById(id);
+
+  // -------- LOADER CORRIGIDO --------
+  const loaderWrap = $('loaderWrap');
+  const mainWrap = $('mainWrap');
+  const progressBar = $('progressBar');
+  let loadPerc = 0;
+
+  function simulateLoad(){
+    let tick = setInterval(()=>{
+      loadPerc += Math.floor(Math.random()*10)+5;
+      if(loadPerc >= 100) loadPerc = 100;
+
+      progressBar.style.width = loadPerc + "%";
+
+      if(loadPerc === 100){
+        clearInterval(tick);
+        setTimeout(()=>{
+          loaderWrap.style.display = "none";
+          mainWrap.style.display = "grid";
+        }, 300);
+      }
+    }, 200);
+  }
+  simulateLoad();
+
+
+  // -------- FIX PARA ÁUDIO (não inicia antes do clique) --------
+  let audioReady = false;
+  function playErrorSound(){
+    if(!audioReady) return; // navegador bloqueia antes do clique
+
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+
+      // noise
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for(let i=0;i<data.length;i++){
+        data[i] = (Math.random()*2 - 1) * Math.exp(-i/5000);
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0.18;
+
+      src.connect(gain);
+      gain.connect(ctx.destination);
+
+      src.start();
+      setTimeout(()=>ctx.close(), 400);
+    }catch(e){
+      console.warn("audio error", e);
+    }
+  }
+
+  // no primeiro clique → desbloqueia áudio
+  document.addEventListener("click", ()=>{
+    if(!audioReady){
+      audioReady = true;
+    }
+  }, { once: true });
+
+
+  // -------- POPUP E TERMINAL --------
+  const laptopWrap = $('laptopWrap');
+  const errorBox = $('errorBox');
+  const terminal = $('terminal');
+  const termContent = $('termContent');
+  const vipBtn = $('vipBtn');
+  let clickCount = 0;
+
+  function showErrorPopup(){
+    playErrorSound();
+    errorBox.style.display = "block";
+  }
+  function hideErrorPopup(){
+    errorBox.style.display = "none";
+  }
+
+  const errClose = $('errClose');
+  const errOk = $('errOk');
+  errClose.onclick = hideErrorPopup;
+  errOk.onclick = hideErrorPopup;
+
+
+  // terminal simples
+  function showTerminal(){
+    terminal.style.display = "block";
+    termContent.textContent =
+`> DEBUG MODE
+> PPERFEC7 PROTEÇÃO ATIVA
+> ACESSO NEGADO`;
+  }
+
+
+  // -------- CLICK LOGIC --------
+  laptopWrap.onclick = ()=>{
+    clickCount++;
+
+    if(clickCount === 1){
+      showErrorPopup();
+    }
+    else if(clickCount === 2){
+      hideErrorPopup();
+      showTerminal();
+    }
+    else if(clickCount === 3){
+      vipBtn.style.display = "inline-block";
+    }
+  };
+
+
+  // ano no footer
+  $('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
